@@ -1,6 +1,6 @@
 'use client'
 import { getCharacters } from "@/services/api"
-import { Card } from "../components/Card"
+import { Card } from "./components/Card"
 import { useEffect, useState } from "react"
 
 export default function Home() {
@@ -12,7 +12,7 @@ export default function Home() {
     fetch("https://rickandmortyapi.com/api/character")
       .then(res => res.json())
       .then(data => {
-        setCharacters(data)
+        setCharacters(data.results)
         setLoading(false)
       })
   }, [])
@@ -23,14 +23,14 @@ export default function Home() {
     <div>
       {characters.map((char, index) => (
         <div key={index}>
-          <h3>{char.name}</h3>
+          {/* <h3>{char.name}</h3> */}
           <Card
             title={char.name}
             description={char.description}
             imageUrl={char.image}
             onClick={() => getCharacters()}
           />
-          <img src={char.image} />
+          {/* <img src={char.image} /> */}
         </div>
       ))}
     </div>

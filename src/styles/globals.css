@@ -1,0 +1,35 @@
+body {
+  background-color: #f3f4f6; /* gray-100 */
+  color: #1f2937; /* gray-800 */
+  font-family: system-ui, sans-serif;
+}
+
+.home {
+  min-height: 100vh;
+}
+
+.home-container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.home-header {
+  margin-bottom: 2rem;
+}
+
+.home-title {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.home-subtitle {
+  color: #6b7280;
+  margin-top: 0.25rem;
+}
+
+.home-grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+}

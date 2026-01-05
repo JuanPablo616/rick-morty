@@ -1,10 +1,5 @@
 import React from "react";
-
-interface AvatarProps {
-  name: string;
-  imageUrl?: string;
-  size?: number;
-}
+import type {AvatarProps} from "@/types/components"
 
 export const Avatar: React.FC<AvatarProps> = ({
   name,

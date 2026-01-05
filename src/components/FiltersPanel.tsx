@@ -1,9 +1,4 @@
-interface FiltersPanelProps {
-  search: string;
-  status: string;
-  onSearchChange: (value: string) => void;
-  onStatusChange: (value: string) => void;
-}
+import type {FiltersPanelProps} from "@/types/components"
 
 export default function FiltersPanel({
   search,

@@ -1,12 +1,6 @@
 import React from "react";
 import styled from "styled-components";
-
-interface CardProps {
-  title: string;
-  description?: string;
-  imageUrl?: string;
-  onClick?: () => void;
-}
+import type { CardProps } from "@/types/components";
 
 const CardContainer = styled.div`
   width: 300px;

@@ -1,15 +1,6 @@
 import React from "react";
-
-interface SidebarItem {
-  label: string;
-  icon?: React.ReactNode;
-  active?: boolean;
-}
-
-interface SidebarProps {
-  title?: string;
-  items: SidebarItem[];
-}
+import type {SidebarItem} from "@/types/components"
+import type {SidebarProps} from "@/types/components"
 
 export const Sidebar: React.FC<SidebarProps> = ({
   title = "Dashboard",

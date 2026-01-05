@@ -1,43 +1,35 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-
-interface Character {
-  id: number;
-  name: string;
-  status: string;
-  species: string;
-  image: string;
-}
-
-interface ApiResponse {
-  results: Character[];
-}
+import { getCharacters } from "@/services/api";
+import type { Character } from "@/types/dashboard";
 
 export default function DashboardPage() {
   const [characters, setCharacters] = useState<Character[]>([]);
   const [filteredCharacters, setFilteredCharacters] = useState<Character[]>([]);
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [loading, setLoading] = useState<boolean>(false);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'Alive' | 'Dead' | 'unknown'>('all');
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  
-  const [stats, setStats] = useState<any>({});
+  const [stats, setStats] = useState({
+    total: 0,
+    alive: 0,
+    dead: 0,
+    unknown: 0,
+  });
 
   useEffect(() => {
-    fetchCharacters();
+    loadCharacters();
   }, []);
 
-  const fetchCharacters = async () => {
+  const loadCharacters = async () => {
     try {
       setLoading(true);
-      const response = await fetch('https://rickandmortyapi.com/api/character');
-      const data: ApiResponse = await response.json();
+      const data = await getCharacters();
 
-      setCharacters(data.results);
-      setFilteredCharacters(data.results);
-      calculateStats(data.results);
+      setCharacters(data);
+      setFilteredCharacters(data);
+      calculateStats(data);
     } catch (err: any) {
       setError(err.message || 'Error inesperado');
     } finally {
@@ -46,15 +38,11 @@ export default function DashboardPage() {
   };
 
   const calculateStats = (list: Character[]) => {
-    const alive = list.filter(c => c.status === 'Alive').length;
-    const dead = list.filter(c => c.status === 'Dead').length;
-    const unknown = list.filter(c => c.status === 'unknown').length;
-
     setStats({
       total: list.length,
-      alive,
-      dead,
-      unknown,
+      alive: list.filter(c => c.status === 'Alive').length,
+      dead: list.filter(c => c.status === 'Dead').length,
+      unknown: list.filter(c => c.status === 'unknown').length,
     });
   };
 
@@ -74,64 +62,37 @@ export default function DashboardPage() {
     setFilteredCharacters(temp);
   }, [search, statusFilter, characters]);
 
-  
-  const totalCharacters = useMemo(() => {
-    return filteredCharacters.length;
-  }, [filteredCharacters]);
+  const totalCharacters = useMemo(
+    () => filteredCharacters.length,
+    [filteredCharacters]
+  );
 
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <span className="spinner-border text-primary"></span>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="alert alert-danger m-4">
-        <strong>Error:</strong> {error}
-      </div>
-    );
-  }
+  if (loading) return <p>Cargando...</p>;
+  if (error) return <p>Error: {error}</p>;
 
   return (
     <div className="container-fluid p-4">
       <h1 className="mb-4 text-2xl font-bold">Dashboard de Personajes</h1>
 
-      {/* Estadísticas */}
+      {/* Stats */}
       <div className="row mb-4">
-        <div className="col-md-3">
-          <div className="card text-center p-3 shadow-sm">
-            <h6>Total</h6>
-            <p className="fw-bold">{stats.total}</p>
+        {[
+          { label: 'Total', value: stats.total },
+          { label: 'Alive', value: stats.alive, color: 'text-success' },
+          { label: 'Dead', value: stats.dead, color: 'text-danger' },
+          { label: 'Unknown', value: stats.unknown, color: 'text-warning' },
+        ].map(s => (
+          <div key={s.label} className="col-md-3">
+            <div className="card text-center p-3 shadow-sm">
+              <h6>{s.label}</h6>
+              <p className={`fw-bold ${s.color ?? ''}`}>{s.value}</p>
+            </div>
           </div>
-        </div>
-        <div className="col-md-3">
-          <div className="card text-center p-3 shadow-sm">
-            <h6>Alive</h6>
-            <p className="fw-bold text-success">{stats.alive}</p>
-          </div>
-        </div>
-        <div className="col-md-3">
-          <div className="card text-center p-3 shadow-sm">
-            <h6>Dead</h6>
-            <p className="fw-bold text-danger">{stats.dead}</p>
-          </div>
-        </div>
-        <div className="col-md-3">
-          <div className="card text-center p-3 shadow-sm">
-            <h6>Unknown</h6>
-            <p className="fw-bold text-warning">{stats.unknown}</p>
-          </div>
-        </div>
+        ))}
       </div>
 
-      {/* Filtros */}
-      <div
-        className="mb-4 p-3 rounded"
-        style={{ backgroundColor: '#f8f9fa' }} 
-      >
+      {/* Filters */}
+      <div className="mb-4 p-3 rounded bg-gray-100">
         <div className="row g-2">
           <div className="col-md-6">
             <input
@@ -147,7 +108,7 @@ export default function DashboardPage() {
             <select
               className="form-select"
               value={statusFilter}
-              onChange={e => setStatusFilter(e.target.value)}
+              onChange={e => setStatusFilter(e.target.value as any)}
             >
               <option value="all">Todos</option>
               <option value="Alive">Alive</option>
@@ -164,31 +125,23 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Lista */}
+      {/* Cards */}
       <div className="row">
         {filteredCharacters.map(character => (
           <div key={character.id} className="col-md-3 mb-4">
             <div className="card h-100 shadow-sm">
-              <img
-                src={character.image}
-                alt={character.name}
-                className="card-img-top"
-              />
+              <img src={character.image} alt={character.name} />
               <div className="card-body">
-                <h5 className="card-title">{character.name}</h5>
-                <p className="card-text">
-                  <span
-                    className={`badge ${
-                      character.status === 'Alive'
-                        ? 'bg-success'
-                        : character.status === 'Dead'
-                        ? 'bg-danger'
-                        : 'bg-secondary'
-                    }`}
-                  >
-                    {character.status}
-                  </span>
-                </p>
+                <h5>{character.name}</h5>
+                <span className={`badge ${
+                  character.status === 'Alive'
+                    ? 'bg-success'
+                    : character.status === 'Dead'
+                    ? 'bg-danger'
+                    : 'bg-secondary'
+                }`}>
+                  {character.status}
+                </span>
                 <p className="text-sm text-gray-500">
                   Especie: {character.species}
                 </p>
